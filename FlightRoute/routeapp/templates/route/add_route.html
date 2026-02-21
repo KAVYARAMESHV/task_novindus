@@ -1,0 +1,186 @@
+{% extends "route/base.html" %}
+
+{% block content %}
+
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        background-color: white;
+    }
+
+    table th {
+        background-color: #ffffff;
+        color: #000000;
+        padding: 10px;
+        text-align: left;
+    }
+
+    table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+    }
+    select, input[type="number"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    button {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #218838;
+    }
+
+    .action-link {
+        text-decoration: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        color: white;
+    }
+
+    .edit-btn {
+        background-color: #ffc107;
+        color: black;
+    }
+
+    .delete-btn {
+        background-color: #dc3545;
+    }
+
+    .edit-btn:hover {
+        opacity: 0.8;
+    }
+
+    .delete-btn:hover {
+        opacity: 0.8;
+    }
+</style>
+
+<h2>Route Management</h2>
+
+<h3>{% if edit_route %}Edit Route{% else %}Add Route{% endif %}</h3>
+
+<form method="post" action="{% url 'add_route' %}">
+    {% csrf_token %}
+    <input type="hidden" name="route_id" value="{{ edit_route.id|default:'' }}">
+
+    <table>
+        <tr>
+            <th>Source</th>
+            <td>
+                <select name="source_airport" required class="">
+                    {% for a in airports %}
+                        <option value="{{ a.id }}"
+                        {% if edit_route and edit_route.source_Airport.id == a.id %}
+                            selected
+                        {% endif %}>
+                            {{ a.code }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <th>Destination</th>
+            <td>
+                <select name="destination_airport" required>
+                    {% for a in airports %}
+                        <option value="{{ a.id }}"
+                        {% if edit_route and edit_route.destination_airport.id == a.id %}
+                            selected
+                        {% endif %}>
+                            {{ a.code }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <th>Position</th>
+            <td>
+                <select name="position">
+                    <option value="left"
+                        {% if edit_route and edit_route.position == "left" %}selected{% endif %}>
+                        Left
+                    </option>
+                    <option value="right"
+                        {% if edit_route and edit_route.position == "right" %}selected{% endif %}>
+                        Right
+                    </option>
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <th>Duration (Minutes)</th>
+            <td>
+                <input type="number" name="duration"
+                       value="{{ edit_route.duration|default:'' }}"
+                       required>
+            </td>
+        </tr>
+
+        <tr>
+            <td colspan="2" align="center">
+                <button type="submit">
+                    {% if edit_route %}Update{% else %}Save{% endif %}
+                </button>
+            </td>
+        </tr>
+    </table>
+</form>
+
+<hr>
+
+<h3>Existing Routes</h3>
+
+<table>
+    <tr>
+        <th>Sl No</th>
+        <th>Source</th>
+        <th>Destination</th>
+        <th>Position</th>
+        <th>Duration</th>
+        <th>Edit</th>
+        <th>Delete</th>
+    </tr>
+
+    {% for route in routes %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ route.source_Airport.code }}</td>
+        <td>{{ route.destination_airport.code }}</td>
+        <td>{{ route.position }}</td>
+        <td>{{ route.duration }}</td>
+        <td>
+            <a href="?edit={{ route.id }}" class="action-link edit-btn">Edit</a>
+        </td>
+        <td>
+            <a href="?delete={{ route.id }}"
+               onclick="return confirm('Are you sure?')"
+               class="action-link delete-btn">
+               Delete
+            </a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7" align="center">No Routes Added</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

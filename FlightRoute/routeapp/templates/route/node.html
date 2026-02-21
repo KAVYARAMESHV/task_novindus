@@ -1,0 +1,127 @@
+{% extends "route/base.html" %}
+
+{% block content %}
+
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        background-color: white;
+    }
+
+    table th {
+        background-color: #ffffff;
+        color: rgb(0, 0, 0);
+        padding: 10px;
+        text-align: left;
+    }
+
+    table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+    }
+
+    select, input[type="number"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    select:focus, input:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    button {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #218838;
+    }
+
+    .result-box {
+        background-color: #e9f7ef;
+        padding: 15px;
+        border-left: 5px solid #28a745;
+        border-radius: 6px;
+        margin-top: 20px;
+    }
+
+    .error-box {
+        background-color: #f8d7da;
+        padding: 15px;
+        border-left: 5px solid #dc3545;
+        border-radius: 6px;
+        margin-top: 20px;
+    }
+</style>
+
+<h2>Find Nth Node</h2>
+    <form method="post" action="{% url 'nth_nodes' %}">
+        {% csrf_token %}
+
+        <table border="1" cellpadding="8" cellspacing="0">
+
+            <tr>
+                <th>Root Airport</th>
+                <td>
+                    <select name="root" required>
+                        <option value="">-- Select Airport --</option>
+                        {% for airport in airports %}
+                            <option value="{{ airport.id }}">
+                                {{ airport.code }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </td>
+            </tr>
+
+            <tr>
+                <th>Direction</th>
+                <td>
+                    <select name="direction" required>
+                        <option value="left">Left</option>
+                        <option value="right">Right</option>
+                    </select>
+                </td>
+            </tr>
+
+            <tr>
+                <th>Level (N)</th>
+                <td>
+                    <input type="number" name="n" min="1" required>
+                </td>
+            </tr>
+
+            <tr>
+                <td colspan="2" align="center">
+                    <button type="submit">Find</button>
+                </td>
+            </tr>
+
+        </table>
+    </form>
+
+    <hr>
+
+    {% if result %}
+        <h4>Result:</h4>
+        <p>
+            Nth Airport Code:
+            <strong>{{ result.code }}</strong>
+        </p>
+    {% elif result is not None %}
+        <h4>No Route Found</h4>
+        <p>There is no airport at the specified level in that direction.</p>
+    {% endif %}
+
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "route/base.html" %}
+
+{% block content %}
+
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        background-color: white;
+    }
+
+    table th {
+        background-color: #ffffff;
+        color: rgb(0, 0, 0);
+        padding: 10px;
+        text-align: left;
+    }
+
+    table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    input[type="text"]:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    button {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #218838;
+    }
+
+    .action-link {
+        text-decoration: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        color: white;
+    }
+
+    .edit-btn {
+        background-color: #ffc107;
+        color: black;
+    }
+
+    .delete-btn {
+        background-color: #dc3545;
+    }
+
+    .edit-btn:hover,
+    .delete-btn:hover {
+        opacity: 0.8;
+    }
+</style>
+<h2>Airport Management</h2>
+
+
+
+
+        <h3>{% if edit_airport %}Edit Airport{% else %}Add Airport{% endif %}</h3>
+        <form method="post"  action="{% url 'airport' %}">
+            {% csrf_token %}
+
+            <input type="hidden" name="airport_id" value="{{ edit_airport.id|default:'' }}">
+
+            <table border="1" cellpadding="8" cellspacing="0">
+                <tr>
+                    <th>Airport Code</th>
+                    <td>
+                        <input type="text" name="code"
+                            value="{{ edit_airport.code|default:'' }}"
+                            required>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="center">
+                        <button type="submit">
+                            {% if edit_airport %}Update{% else %}Add{% endif %}
+                        </button>
+                    </td>
+                </tr>
+            </table>
+        </form>
+       <h3>Airport List</h3>
+
+<table border="1" cellpadding="8" cellspacing="0">
+    <tr>
+        <th>Sl No</th>
+        <th>Airport Code</th>
+        <th>Edit</th>
+        <th>Delete</th>
+    </tr>
+
+    {% for airport in airports %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ airport.code }}</td>
+        <td>
+            <a href="?edit={{ airport.id }}" class="action-link edit-btn">Edit</a>
+        </td>
+        <td>
+            <a href="?delete={{ airport.id }}" class="action-link delete-btn"
+               onclick="return confirm('Are you sure?')">
+               Delete
+            </a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4" align="center">No Airports Found</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
